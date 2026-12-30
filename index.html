@@ -1,335 +1,213 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fahim Sky Survival</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;}
-body{
-height:100vh;
-overflow:hidden;
-font-family:Segoe UI;
-background: linear-gradient(to bottom, #87ceeb 0%, #f0f8ff 100%);
-position:relative;
-}
-
-.airplane{
-position:absolute;
-top:0;
-font-size:36px;
-opacity:0.7;
-animation:airplaneMove linear infinite;
-}
-
-@keyframes airplaneMove{
-0%{transform:translateX(-100px);}
-100%{transform:translateX(110vw);}
-}
-
-header{
-display:flex;
-justify-content:space-between;
-padding:10px;
-background:rgba(255,255,255,.3);
-backdrop-filter:blur(5px);
-border-radius:10px;
-font-size:14px;
-z-index:10;
-position:relative;
-}
-
-#player{
-width:70px;
-position:absolute;
-border-radius:50%;
-box-shadow:0 0 15px cyan;
-touch-action: none;
-z-index:5;
-}
-
-.enemy, .health, .minus{
-position:absolute;
-border-radius:50%;
-animation-name:fall;
-animation-timing-function:linear;
-z-index:5;
-}
-.enemy{width:50px;}
-.health, .minus{width:40px;}
-
-@keyframes fall{
-0%{transform:translateY(-100px);}
-100%{transform:translateY(110vh);}
-}
-
-.center{
-position:absolute;
-top:50%;
-left:50%;
-transform:translate(-50%,-50%);
-text-align:center;
-}
-
-button{
-padding:10px 20px;
-border:none;
-border-radius:30px;
-background:#ff004c;
-color:white;
-font-size:16px;
-cursor:pointer;
-z-index:6;
-}
-
-#overlay{
-position:fixed;
-width:100%;
-height:100%;
-background:rgba(0,0,0,.8);
-display:none;
-justify-content:center;
-align-items:center;
-flex-direction:column;
-text-align:center;
-z-index:20;
-}
-
-#overlay h1, #overlay h2{
-color:white;
-font-weight:bold;
-text-shadow:2px 2px 4px black;
-margin:5px 0;
-}
-
-#rulesScreen{
-position:fixed;
-width:90%;
-max-width:500px;
-background:rgba(255,255,255,0.95);
-border-radius:15px;
-padding:20px;
-top:50%;
-left:50%;
-transform:translate(-50%,-50%);
-text-align:left;
-box-shadow:0 0 20px rgba(0,0,0,0.5);
-z-index:15;
-}
-#rulesScreen h2{
-text-align:center;
-margin-bottom:15px;
-}
-#rulesScreen p{
-margin:5px 0;
-line-height:1.5;
-}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#07111f;font-family:"Segoe UI",sans-serif;color:#fff}
+canvas{display:block;touch-action:none}
+header{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;padding:10px 14px;border-radius:12px;background:#0b1c30b0;font-size:14px}
+.panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:90%;max-width:420px;padding:22px;border-radius:16px;background:#0b1c30e8;text-align:center;line-height:1.7}
+.panel p{text-align:left}
+.hide{display:none}
+button{margin-top:14px;padding:11px 24px;border:0;border-radius:30px;background:#ff004c;color:#fff;font-size:16px;cursor:pointer}
 </style>
 </head>
 <body>
+<header><div>Score: <span id="score">0</span></div><div>❤️ Lives: <span id="lives">3</span></div><div>High Score: <span id="high">0</span></div></header>
 
-<!-- Airplanes -->
-<div class="airplane" style="top:50px;animation-duration:60s;">🛩️</div>
-<div class="airplane" style="top:120px;animation-duration:80s;">🛩️</div>
-
-<header>
-<div>Score: <span id="score">0</span></div>
-<div>❤️ Lives: <span id="lives">3</span></div>
-<div>High Score: <span id="highScore">0</span></div>
-</header>
-
-<!-- RULES SCREEN -->
-<div id="rulesScreen">
+<div class="panel" id="rules">
 <h2>🎮 Game Rules</h2>
-<p>১. প্রথমে ফাহিম এর ছবি টেনে এনে <strong>Start</strong> এর নিচে নিয়ে আসুন।</p>
-<p>২. সারা +১ পয়েন্ট ও লাইফ (MAX 5 লাইফ)</p>
-<p>৩. সাদ -১ পয়েন্ট</p>
+<p>১. প্রথমে ফাহিম এর ছবি টেনে এনে <strong>Start</strong> এর নিচে নিয়ে আসুন।</p>
+<p>২. সারা +১ পয়েন্ট ও লাইফ (MAX 5 লাইফ)</p>
+<p>৩. সাদ -১ পয়েন্ট</p>
 <p>৪. গ্রুপ ছবি গেম ওভার</p>
-<p style="margin-top:10px;font-style:italic;">Developer: Abdullah Fahim</p>
-<button onclick="hideRules()">I Understand / Start</button>
+<p><i>Developer: Abdullah Fahim</i></p>
+<button id="ok">I Understand / Start</button>
 </div>
+<div class="panel hide" id="start"><h1>Fahim Sky Survival</h1><button id="go">Start Game</button></div>
+<div class="panel hide" id="over"><h1>💀 Game Over</h1><h2>Score: <span id="final"></span></h2><button onclick="location.reload()">Restart</button></div>
 
-<div class="center" id="startScreen" style="display:none;">
-<h1>🌤 Fahim Sky Survival</h1>
-<button onclick="startGame()">Start Game</button>
-</div>
+<audio id="explode" src="explode.mp3"></audio><audio id="heal" src="health.mp3"></audio>
+<audio id="minus" src="minus.mp3"></audio><audio id="music" src="bgmusic.mp3" loop></audio>
 
-<img src="fahim.png" id="player">
-
-<div id="overlay">
-<h1>💀 Game Over</h1>
-<h2>Score: <span id="finalScore"></span></h2>
-<button onclick="restartGame()">Restart</button>
-</div>
-
-<audio id="explodeSound" src="explode.mp3"></audio>
-<audio id="healthSound" src="health.mp3"></audio>
-<audio id="minusSound" src="minus.mp3"></audio>
-<audio id="bgMusic" src="bgmusic.mp3" loop></audio>
-
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script>
-let score=0;
-let lives=3;
-let maxLives=5;
-let gameActive=false;
-let highScore=localStorage.getItem("highScore")||0;
-document.getElementById("highScore").innerText=highScore;
+const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0a1729);
+scene.fog=new THREE.FogExp2(0x14304a,0.026);
+const camera=new THREE.PerspectiveCamera(50,1,.1,200);
+camera.position.set(0,4,16);
+scene.add(new THREE.HemisphereLight(0x8fc8ff,0x1a1420,.7));
+const moon=new THREE.DirectionalLight(0xbcd8ff,1.1); moon.position.set(-6,12,8); scene.add(moon);
+const warm=new THREE.PointLight(0xff8a3d,1.4,30); warm.position.set(6,2,4); scene.add(warm);
 
-const player=document.getElementById("player");
-const explodeSound=document.getElementById("explodeSound");
-const healthSound=document.getElementById("healthSound");
-const minusSound=document.getElementById("minusSound");
-const bgMusic=document.getElementById("bgMusic");
+// ---------- PBR textures, generated in code ----------
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function pbr(base,repeat){
+  const S=256,H=new Float32Array(S*S);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++)H[y*S+x]=Math.random()*.35+(x%64<3||y%64<3?0:.65);
+  const make=f=>canvasTex(S,S,g=>{const d=g.createImageData(S,S);for(let i=0;i<S*S;i++){const p=f(i%S,i/S|0,H[i]);d.data.set([p[0],p[1],p[2],255],i*4)}g.putImageData(d,0,0)});
+  const at=(x,y)=>H[((y+S)%S)*S+(x+S)%S];
+  const map=make((x,y,h)=>base.map(v=>v*(.55+h*.45)));
+  const normalMap=make((x,y)=>[128+(at(x-1,y)-at(x+1,y))*90,128+(at(x,y+1)-at(x,y-1))*90,255]);
+  const roughnessMap=make((x,y,h)=>[0,60+h*170,0].map(()=>60+h*170));
+  [map,normalMap,roughnessMap].forEach(t=>t.repeat.set(repeat,repeat));
+  return {map,normalMap,roughnessMap};
+}
+// gradient sky used for metal reflections
+const env=canvasTex(256,128,g=>{const gr=g.createLinearGradient(0,0,0,128);gr.addColorStop(0,'#15294a');gr.addColorStop(.5,'#7fb4d8');gr.addColorStop(.56,'#ff9a5a');gr.addColorStop(1,'#080a10');g.fillStyle=gr;g.fillRect(0,0,256,128)});
+env.mapping=THREE.EquirectangularReflectionMapping; scene.environment=env;
 
-bgMusic.volume=0.3;
-const baseFallDuration=6;
+const metal=new THREE.MeshStandardMaterial({...pbr([170,185,205],2),metalness:.85,roughness:.8});
+const glow=(c,i=2)=>new THREE.MeshStandardMaterial({color:0x000000,emissive:c,emissiveIntensity:i});
+function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m}
 
-// --- Drag to move player ---
+// ---------- planar reflection + wet ground ----------
+const mirror=new THREE.Reflector(new THREE.PlaneGeometry(90,60),{textureWidth:768,textureHeight:768,color:0x667788});
+mirror.rotation.x=-Math.PI/2; mirror.position.set(0,-1.02,-10); scene.add(mirror);
+const wet=new THREE.MeshStandardMaterial({...pbr([55,62,74],14),metalness:.2,roughness:.9,transparent:true,opacity:.62});
+mesh(new THREE.PlaneGeometry(90,60),wet,0,-1,-10).rotation.x=-Math.PI/2;
+
+// ---------- detailed city ----------
+const stone=new THREE.MeshStandardMaterial({...pbr([95,105,125],3),roughness:.9});
+const box=new THREE.BoxGeometry(1,1,1), lights=[glow(0xffb45e,1.6),glow(0x4fd8ff,1.6)];
+for(let x=-32;x<=32;x+=3.4){
+  const h=rnd(2,9),w=rnd(1.8,2.8),z=rnd(-22,-13);
+  mesh(box,stone,x,h/2-1,z).scale.set(w,h,2);
+  mesh(box,metal,x,h-1,z).scale.set(w+.2,.18,2.2);                 // roof ledge
+  mesh(new THREE.CylinderGeometry(.04,.04,1.4,6),metal,x,h-.3,z);   // antenna
+  mesh(new THREE.SphereGeometry(.09,8,8),glow(0xff2040,3),x,h+.45,z);
+  for(let wy=-.3;wy<h-1.6;wy+=.6)for(let wx=-w/2+.35;wx<w/2-.2;wx+=.5)
+    if(Math.random()<.35)mesh(box,lights[Math.random()*2|0],x+wx,wy,z+1.02).scale.set(.22,.3,.02);
+}
+
+// ---------- volumetric fog: light shafts + drifting mist ----------
+const shaftMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+  vertexShader:'varying vec2 v;varying vec3 n,e;void main(){v=uv;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);e=-p.xyz;gl_Position=projectionMatrix*p;}',
+  fragmentShader:'varying vec2 v;varying vec3 n,e;void main(){float s=pow(abs(dot(normalize(n),normalize(e))),2.);gl_FragColor=vec4(.45,.7,1.,s*v.y*.16);}'});
+[-7,1,9].forEach((x,i)=>{mesh(new THREE.ConeGeometry(3,14,32,1,true),shaftMat,x,5.5,-7).rotation.z=(i-1)*.18});
+const puff=canvasTex(128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(170,200,230,.5)');r.addColorStop(1,'rgba(170,200,230,0)');g.fillStyle=r;g.fillRect(0,0,128,128)});
+const mist=Array.from({length:16},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puff,transparent:true,depthWrite:false,opacity:.28}));s.position.set(rnd(-22,22),rnd(-.8,1.5),rnd(-12,-2));s.scale.set(rnd(7,12),rnd(2,4),1);scene.add(s);return s});
+
+// ---------- characters ----------
+const loader=new THREE.TextureLoader(), pics={};
+['fahim','fahim2','health','minus'].forEach(n=>pics[n]=loader.load(n+'.png'));
+function medal(name,r,color){
+  const g=new THREE.Group();
+  mesh(new THREE.CircleGeometry(r,48),new THREE.MeshBasicMaterial({map:pics[name],fog:false,color:0xcccccc}),0,0,.13,g);
+  mesh(new THREE.CylinderGeometry(r,r,.22,48),metal,0,0,0,g).rotation.x=Math.PI/2;
+  mesh(new THREE.TorusGeometry(r+.05,.06,12,64),glow(color),0,0,.12,g);
+  const spin=new THREE.Group(); g.add(spin); g.userData={spin,r};
+  mesh(new THREE.TorusGeometry(r+.24,.03,8,64),metal,0,0,0,spin);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;mesh(new THREE.SphereGeometry(.07,10,10),glow(color,3),Math.cos(a)*(r+.24),Math.sin(a)*(r+.24),0,spin)}
+  scene.add(g); return g;
+}
+const player=medal('fahim',.85,0x22e8ff); player.position.set(0,2,0);
+
+// ---------- rain ----------
+const N=1400,rain=new Float32Array(N*6),drop=(i,y)=>{const x=rnd(-25,25),z=rnd(-16,8);rain.set([x,y,z,x-.08,y+.55,z],i*6)};
+for(let i=0;i<N;i++)drop(i,rnd(-1,16));
+const rainGeo=new THREE.BufferGeometry(); rainGeo.setAttribute('position',new THREE.BufferAttribute(rain,3));
+const rainLines=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0x9ecbff,transparent:true,opacity:.35})); rainLines.frustumCulled=false; scene.add(rainLines);
+
+// ---------- bloom + color grading ----------
+const composer=new THREE.EffectComposer(renderer);
+composer.addPass(new THREE.RenderPass(scene,camera));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.9,.5,.72); composer.addPass(bloom);
+composer.addPass(new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},
+  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform sampler2D tDiffuse;varying vec2 v;void main(){
+    vec3 c=texture2D(tDiffuse,v).rgb; float l=dot(c,vec3(.299,.587,.114));
+    c=mix(vec3(l),c,1.15);
+    c*=mix(vec3(.85,1.02,1.15),vec3(1.14,1.02,.88),smoothstep(.15,.75,l));
+    c=(c-.5)*1.08+.52;
+    c*=1.-.5*smoothstep(.35,.85,distance(v,vec2(.5)));
+    gl_FragColor=vec4(c,1.);}`}));
+
+let halfW=5;
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
+  halfW=Math.tan(25*Math.PI/180)*16*camera.aspect;
+}
+addEventListener('resize',resize); resize();
+
+// ---------- drag (finger or mouse, anywhere) ----------
+const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),0),hit=new THREE.Vector3();
 let dragging=false;
-player.addEventListener("touchstart",(e)=>{dragging=true;});
-player.addEventListener("touchend",(e)=>{dragging=false;});
-player.addEventListener("touchmove",(e)=>{
-    if(!dragging) return;
-    let touch=e.touches[0];
-    player.style.left=(touch.pageX - player.offsetWidth/2)+"px";
-    player.style.top=(touch.pageY - player.offsetHeight/2)+"px";
-    e.preventDefault();
-});
+function move(e){
+  if(!dragging)return;
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+  if(ray.ray.intersectPlane(plane,hit))player.position.set(THREE.MathUtils.clamp(hit.x,-halfW+.8,halfW-.8),THREE.MathUtils.clamp(hit.y,0,10),0);
+}
+const cv=renderer.domElement;
+cv.onpointerdown=e=>{dragging=true;cv.setPointerCapture(e.pointerId);move(e)};
+cv.onpointermove=move; cv.onpointerup=cv.onpointercancel=()=>dragging=false;
 
-// Mouse support
-player.addEventListener("mousedown",(e)=>{dragging=true;});
-player.addEventListener("mouseup",(e)=>{dragging=false;});
-player.addEventListener("mousemove",(e)=>{
-    if(dragging){
-        player.style.left=e.pageX - player.offsetWidth/2 + "px";
-        player.style.top=e.pageY - player.offsetHeight/2 + "px";
+// ---------- game ----------
+let score=0,lives=3,active=false,items=[],timers={enemy:0,health:0,minus:0};
+let high=0; try{high=+localStorage.getItem('highScore')||0}catch(e){} $('high').textContent=high;
+const sound=id=>{$(id).currentTime=0;$(id).play().catch(()=>{})};
+const speed=()=>score>=30?2.5:score>=20?2:score>=10?1.5:1;
+function spawn(kind){
+  const [name,r,color,dur]={enemy:['fahim2',.62,0xff3355,6/speed()],health:['health',.5,0x3dff8a,5],minus:['minus',.5,0xffb020,5]}[kind];
+  const o=medal(name,r,color); o.position.set(rnd(-halfW+r,halfW-r),12.5,0);
+  items.push({o,kind,v:13.5/dur});
+}
+function end(){
+  active=false;$('music').pause();
+  if(score>high)try{localStorage.setItem('highScore',score)}catch(e){}
+  $('final').textContent=score;$('over').classList.remove('hide');
+}
+function collide(kind){
+  if(kind==='health'){if(lives<5){lives++;sound('heal')}}
+  else if(kind==='enemy'){lives--;sound('explode');navigator.vibrate&&navigator.vibrate(200)}
+  else{sound('minus');navigator.vibrate&&navigator.vibrate(300);end()}
+  $('lives').textContent=lives; if(lives<=0)end();
+}
+$('ok').onclick=()=>{$('rules').classList.add('hide');$('start').classList.remove('hide')};
+$('go').onclick=()=>{$('start').classList.add('hide');active=true;$('music').volume=.3;$('music').play().catch(()=>{})};
+
+const clock=new THREE.Clock();
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  for(let i=0;i<N;i++){for(const k of [1,4])rain[i*6+k]-=18*dt;if(rain[i*6+1]<-1)drop(i,16)}
+  rainGeo.attributes.position.needsUpdate=true;
+  mist.forEach((s,i)=>{s.position.x+=dt*(.3+i%3*.15);if(s.position.x>24)s.position.x=-24});
+  player.userData.spin.rotation.z=t; player.rotation.y=Math.sin(t*2)*.18;
+  if(active){
+    timers.enemy-=dt;timers.health-=dt;timers.minus-=dt;
+    if(timers.enemy<=0){if(Math.random()<.6)spawn('enemy');timers.enemy=1.2}
+    if(timers.health<=0){spawn('health');timers.health=8}
+    if(timers.minus<=0){spawn('minus');timers.minus=12}
+    for(const it of [...items]){
+      if(!active)break;
+      const p=it.o.position; p.y-=it.v*dt; it.o.userData.spin.rotation.z-=dt*2;
+      const touched=p.distanceTo(player.position)<it.o.userData.r+player.userData.r;
+      if(touched||p.y<-1.5){
+        scene.remove(it.o);it.o.traverse(m=>m.geometry&&m.geometry.dispose());items.splice(items.indexOf(it),1);
+        if(touched)collide(it.kind);else if(it.kind==='enemy')$('score').textContent=++score;
+      }
     }
-});
-
-// --- RULES CONTROL ---
-let rulesScreen=document.getElementById("rulesScreen");
-let startScreen=document.getElementById("startScreen");
-
-function hideRules(){
-    rulesScreen.style.display="none";
-    startScreen.style.display="block";
+  }
+  composer.render();
 }
-
-function restartGame(){
-    location.reload(); // will automatically show rules again
-}
-
-// --- GAME FUNCTIONS ---
-function startGame(){
-    startScreen.style.display="none";
-    player.style.display="block";
-    gameActive=true;
-    bgMusic.play();
-    spawnEnemy();
-    spawnHealth();
-    spawnMinus();
-}
-
-function getSpeedMultiplier(){
-    if(score>=30) return 2.5;
-    if(score>=20) return 2;
-    if(score>=10) return 1.5;
-    return 1;
-}
-
-// --- Enemy, Health, Minus ---
-function spawnEnemy(){
-    if(!gameActive) return;
-    if(Math.random()<0.6){
-        let enemy=document.createElement("img");
-        enemy.src="fahim2.png";
-        enemy.className="enemy";
-        enemy.style.left=Math.random()*(window.innerWidth-50)+"px";
-        let duration = baseFallDuration/getSpeedMultiplier();
-        enemy.style.animationDuration = duration+"s";
-        document.body.appendChild(enemy);
-
-        let check=setInterval(()=>{
-            if(checkCollision(player,enemy)){
-                enemy.remove(); clearInterval(check); loseLife();
-            }
-        },10);
-
-        setTimeout(()=>{
-            enemy.remove(); clearInterval(check);
-            if(gameActive){ score++; document.getElementById("score").innerText=score; }
-        },duration*1000);
-    }
-    setTimeout(spawnEnemy,1200);
-}
-
-function spawnHealth(){
-    if(!gameActive) return;
-    let item=document.createElement("img");
-    item.src="health.png";
-    item.className="health";
-    item.style.left=Math.random()*(window.innerWidth-40)+"px";
-    let duration=5;
-    item.style.animationDuration=duration+"s";
-    document.body.appendChild(item);
-
-    let check=setInterval(()=>{
-        if(checkCollision(player,item)){
-            item.remove(); clearInterval(check); gainLife();
-        }
-    },10);
-
-    setTimeout(()=>{
-        item.remove(); clearInterval(check);
-    },duration*1000);
-
-    setTimeout(spawnHealth,8000);
-}
-
-function spawnMinus(){
-    if(!gameActive) return;
-    let item=document.createElement("img");
-    item.src="minus.png";
-    item.className="minus";
-    item.style.left=Math.random()*(window.innerWidth-40)+"px";
-    let duration=5;
-    item.style.animationDuration=duration+"s";
-    document.body.appendChild(item);
-
-    let check=setInterval(()=>{
-        if(checkCollision(player,item)){
-            item.remove(); clearInterval(check); minusHit();
-        }
-    },10);
-
-    setTimeout(()=>{
-        item.remove(); clearInterval(check);
-    },duration*1000);
-
-    setTimeout(spawnMinus,12000);
-}
-
-// Life functions
-function gainLife(){ if(lives<maxLives){ lives++; document.getElementById("lives").innerText=lives; healthSound.currentTime=0; healthSound.play(); } }
-function loseLife(){ lives--; document.getElementById("lives").innerText=lives; explodeSound.play(); if(navigator.vibrate){navigator.vibrate(200);} if(lives<=0) endGame(); }
-function minusHit(){ minusSound.play(); if(navigator.vibrate){navigator.vibrate(300);} endGame(); }
-
-// Collision
-function checkCollision(a,b){
-    let r1=a.getBoundingClientRect();
-    let r2=b.getBoundingClientRect();
-    return !(r1.top>r2.bottom||r1.bottom<r2.top||r1.right<r2.left||r1.left>r2.right);
-}
-
-// End game
-function endGame(){
-    gameActive=false;
-    bgMusic.pause();
-    if(score>highScore){ localStorage.setItem("highScore",score); }
-    document.getElementById("finalScore").innerText=score;
-    document.getElementById("overlay").style.display="flex";
-}
+loop();
 </script>
-
 </body>
 </html>
